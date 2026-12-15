@@ -2,10 +2,27 @@ package id.ac.binus.bloommts.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Pink (primary)
+val Pink = Color(0xFFFF5686)
+val PinkLight = Color(0xFFFFE5ED)
+val PinkDark = Color(0xFFDE326C)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+// Mint (secondary)
+val Mint = Color(0xFF38BBAE)
+val MintLight = Color(0xFFDDF6F3)
+val MintDark = Color(0xFF1F7A77)
+
+// Lavender
+val Lavender = Color(0xFF7B61C9)
+val LavenderLight = Color(0xFFEEE9FB)
+
+// General
+val Background = Color(0xFFFFF9FA)
+val Surface = Color(0xFFFFFFFF)
+
+val TextPrimary = Color(0xFF29243A)
+val TextSecondary = Color(0xFF6B6678)
+val TextTertiary = Color(0xFF97959B)
+
+val Border = Color(0xFFEEEAED)
+val Disabled = Color(0xFFE5E5E6)
