@@ -70,7 +70,7 @@ fun AppNavigation(repository: CycleRepository) {
             }
 
             composable(Screen.Profile.route) {
-                ProfileScreen()
+                ProfileScreen(repository)
             }
         }
     }
