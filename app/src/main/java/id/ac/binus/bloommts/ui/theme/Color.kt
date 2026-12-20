@@ -24,5 +24,5 @@ val TextPrimary = Color(0xFF29243A)
 val TextSecondary = Color(0xFF6B6678)
 val TextTertiary = Color(0xFF97959B)
 
-val Border = Color(0xFFEEEAED)
+val Border = Color(0xFFEBE8E8)
 val Disabled = Color(0xFFE5E5E6)

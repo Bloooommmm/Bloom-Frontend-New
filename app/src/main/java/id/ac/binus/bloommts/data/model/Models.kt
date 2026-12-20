@@ -23,7 +23,12 @@ data class DailyLog(
     val moods: Set<Mood> = emptySet(),
     val symptoms: Set<Symptom> = emptySet(),
     val note: String = ""
-)
+) {
+    val hasDailyLog: Boolean
+        get() = moods.isNotEmpty() ||
+                symptoms.isNotEmpty() ||
+                note.isNotBlank()
+}
 
 enum class Flow {
     LIGHT,
