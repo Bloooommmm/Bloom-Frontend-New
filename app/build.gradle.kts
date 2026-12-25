@@ -48,8 +48,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation("androidx.navigation:navigation-compose:2.10.2") // Navigation
-    implementation("androidx.compose.material:material-icons-extended") // Icons
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation(libs.androidx.ui.graphics) // Icons
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2") // Coroutines
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0") // ViewModel
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

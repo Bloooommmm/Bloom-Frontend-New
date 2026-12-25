@@ -133,9 +133,9 @@ fun DailyLogSummary(
                                     text = when (mood) {
                                         Mood.HAPPY -> "😊  Happy"
                                         Mood.CALM -> "😌  Calm"
-                                        Mood.SAD -> "😢  Sad"
-                                        Mood.ANGRY -> "😠  Angry"
-                                        Mood.WORRIED -> "😟  Worried"
+                                        Mood.SAD -> "\uD83D\uDE2D  Sad"
+                                        Mood.ANGRY -> "\uD83D\uDE2D  Angry"
+                                        Mood.WORRIED -> "\uD83D\uDE2D  Worried"
                                     },
                                     fontSize = 14.sp,
                                     color = TextPrimary,

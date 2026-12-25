@@ -261,7 +261,7 @@ fun PeriodLogBottomSheet(
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (canSave) Color.White else TextSecondary,
+                    color = Color.White,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
             }

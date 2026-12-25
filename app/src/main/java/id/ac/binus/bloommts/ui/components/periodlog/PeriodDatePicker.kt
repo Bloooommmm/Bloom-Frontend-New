@@ -57,6 +57,7 @@ fun PeriodDatePicker(
     onDateSelected: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     maxDate: LocalDate? = null,
+    minDate: LocalDate? = null,
     initialMonth: YearMonth = startDate?.let {
         YearMonth.from(it)
     } ?: YearMonth.now()
@@ -82,8 +83,6 @@ fun PeriodDatePicker(
     Column(modifier = modifier.fillMaxWidth()) {
 
         // Navigasi bulan
-
-// Navigasi bulan
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -91,7 +90,9 @@ fun PeriodDatePicker(
         ) {
             MonthButton(
                 icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                description = "Previous month"
+                description = "Previous month",
+                enabled = minDate == null ||
+                        currentMonth > YearMonth.from(minDate)
             ) {
                 currentMonth = currentMonth.minusMonths(1)
             }
@@ -168,8 +169,8 @@ fun PeriodDatePicker(
                                         !date.isBefore(firstDate) &&
                                         !date.isAfter(lastDate),
                                 isToday = date == today,
-                                enabled = maxDate == null ||
-                                        !date.isAfter(maxDate),
+                                enabled = (maxDate == null || !date.isAfter(maxDate)) &&
+                                        (minDate == null || !date.isBefore(minDate)),
                                 onClick = { onDateSelected(date) },
                                 modifier = Modifier.weight(1f)
                             )
