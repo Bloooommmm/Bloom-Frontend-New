@@ -25,7 +25,7 @@ object CycleCalculator {
 
     private const val PREP_DAYS = 5L
     private const val DEFAULT_PERIOD_LENGTH = 5
-    private const val MAX_PERIOD_LENGTH = 14
+    val periodLengthRange = 1..14
     private const val MAX_ONGOING_DAYS = 14L
 
     private const val MIN_CYCLE_LENGTH = 15L
@@ -217,7 +217,7 @@ object CycleCalculator {
         usualPeriodLength: Int?
     ): Int {
         return (usualPeriodLength ?: DEFAULT_PERIOD_LENGTH)
-            .coerceIn(1, MAX_PERIOD_LENGTH)
+            .coerceIn(periodLengthRange)
     }
 
     private fun getValidPeriods(
