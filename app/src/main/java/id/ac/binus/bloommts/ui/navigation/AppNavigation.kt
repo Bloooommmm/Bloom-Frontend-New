@@ -70,7 +70,16 @@ fun AppNavigation(repository: CycleRepository) {
             }
 
             composable(Screen.Profile.route) {
-                ProfileScreen(repository)
+                ProfileScreen(repository = repository,
+                    onLogoutClick = {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(Screen.Today.route) {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
+                    }
+                )
             }
         }
     }

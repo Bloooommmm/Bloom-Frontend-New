@@ -60,15 +60,24 @@ import id.ac.binus.bloommts.ui.theme.TextSecondary
 import id.ac.binus.bloommts.ui.theme.TextTertiary
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 
 private val DateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
 
 @Composable
-fun ProfileScreen(repository: CycleRepository) {
+fun ProfileScreen(
+        repository: CycleRepository,
+        onLogoutClick: () -> Unit
+    ) {
     val viewModel = viewModel { ProfileViewModel(repository) }
     val uiState by viewModel.uiState.collectAsState()
     val profile = uiState.profile
     var showEditor by rememberSaveable { mutableStateOf(false) }
+    var showLogoutDialog by rememberSaveable{
+        mutableStateOf(false)
+    }
 
     Column(
         modifier = Modifier
@@ -92,6 +101,11 @@ fun ProfileScreen(repository: CycleRepository) {
 
         CycleDetails(uiState)
 
+        LogoutButton (
+            onLogoutClick = {
+                showLogoutDialog = true
+            }
+        )
     }
 
     if (showEditor && profile != null) {
@@ -99,6 +113,58 @@ fun ProfileScreen(repository: CycleRepository) {
             profile = profile,
             onDismiss = { showEditor = false },
             onSave = viewModel::saveProfile
+        )
+    }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showLogoutDialog = false
+            },
+            shape = RoundedCornerShape(24.dp),
+            containerColor = Surface,
+            title = {
+                Text(
+                    text = "Log out?",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to log out of Bloom?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        onLogoutClick()
+                    }
+                ) {
+                    Text(
+                        text = "Log Out",
+                        color = PinkDark,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                    }
+                ) {
+                    Text(
+                        text = "Cancel",
+                        color = TextSecondary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
         )
     }
 }
@@ -261,6 +327,35 @@ private fun CycleDetailRow(
                 color = TextPrimary
             )
         }
+    }
+}
+
+@Composable
+private fun LogoutButton(
+    onLogoutClick: () -> Unit
+) {
+    Button(
+        onClick = onLogoutClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(64.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = PinkLight,
+            contentColor = PinkDark
+        )
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.Logout,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
+        )
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        Text(
+            text = "Log Out",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 
