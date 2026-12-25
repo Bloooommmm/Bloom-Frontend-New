@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import id.ac.binus.bloommts.data.repository.CycleRepository
+import id.ac.binus.bloommts.data.repository.LearnRepository
 import id.ac.binus.bloommts.ui.components.navigation.BottomNavigationBar
 import id.ac.binus.bloommts.ui.screens.auth.LoginScreen
 import id.ac.binus.bloommts.ui.screens.calendar.CalendarScreen
@@ -22,7 +23,10 @@ import id.ac.binus.bloommts.ui.screens.profile.ProfileScreen
 import id.ac.binus.bloommts.ui.screens.today.TodayScreen
 
 @Composable
-fun AppNavigation(repository: CycleRepository) {
+fun AppNavigation(
+    repository: CycleRepository,
+    learnRepository: LearnRepository
+) {
     val navController = rememberNavController()
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -87,7 +91,9 @@ fun AppNavigation(repository: CycleRepository) {
             }
 
             composable(Screen.Learn.route) {
-                LearnScreen()
+                LearnScreen(
+                    learnRepository = learnRepository
+                )
             }
 
             composable(Screen.Profile.route) {

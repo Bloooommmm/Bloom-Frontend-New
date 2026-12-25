@@ -10,9 +10,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import id.ac.binus.bloommts.data.repository.LearnRepository
 import id.ac.binus.bloommts.ui.components.card.QuickHelpCard
 import id.ac.binus.bloommts.ui.components.card.RecommendedArticleCard
 import id.ac.binus.bloommts.ui.theme.Surface
@@ -20,7 +22,15 @@ import id.ac.binus.bloommts.ui.theme.TextPrimary
 import id.ac.binus.bloommts.ui.theme.TextSecondary
 
 @Composable
-fun LearnScreen() {
+fun LearnScreen(
+    learnRepository: LearnRepository
+) {
+    val recommendedArticle = remember(learnRepository) {
+        learnRepository.getArticleById(
+            "first-period-preparation"
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -44,14 +54,22 @@ fun LearnScreen() {
             color = TextPrimary
         )
 
-        RecommendedArticleCard(
-            title = "Getting Ready for Your First Period",
-            description = "Learn what to expect and how to prepare yourself.",
-            readingTime = 3,
-            onReadClick = {
-                // TODO: Open article detail
-            }
-        )
+        if (recommendedArticle != null) {
+            RecommendedArticleCard(
+                title = recommendedArticle.title,
+                description = recommendedArticle.description,
+                readingTime = recommendedArticle.readingTime,
+                onReadClick = {
+                    // TODO: Open article detail
+                }
+            )
+        } else {
+            Text(
+                text = "No recommended article available.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary
+            )
+        }
 
         Text(
             text = "Explore Topics",
