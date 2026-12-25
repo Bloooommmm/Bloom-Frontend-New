@@ -1,9 +1,89 @@
 package id.ac.binus.bloommts.ui.screens.learn
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import id.ac.binus.bloommts.ui.components.card.QuickHelpCard
+import id.ac.binus.bloommts.ui.components.card.RecommendedArticleCard
+import id.ac.binus.bloommts.ui.theme.Surface
+import id.ac.binus.bloommts.ui.theme.TextPrimary
+import id.ac.binus.bloommts.ui.theme.TextSecondary
 
 @Composable
 fun LearnScreen() {
-    Text("Learn Screen")
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Surface)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        LearnHeader()
+
+        QuickHelpCard(
+            onClick = {
+                // TODO: Open quick help
+            }
+        )
+
+        Text(
+            text = "Recommended for You",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = TextPrimary
+        )
+
+        RecommendedArticleCard(
+            title = "Getting Ready for Your First Period",
+            description = "Learn what to expect and how to prepare yourself.",
+            readingTime = 3,
+            onReadClick = {
+                // TODO: Open article detail
+            }
+        )
+
+        Text(
+            text = "Explore Topics",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = TextPrimary
+        )
+
+        Text(
+            text = "Myth or Fact",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = TextPrimary
+        )
+    }
+}
+
+@Composable
+private fun LearnHeader() {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = "Learn",
+            style = MaterialTheme.typography.headlineLarge,
+            color = TextPrimary
+        )
+
+        Text(
+            text = "let's discover more together!",
+            style = MaterialTheme.typography.bodyMedium,
+            color = TextSecondary
+        )
+    }
 }
