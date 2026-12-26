@@ -46,7 +46,7 @@ val LearnCategory.displayName: String
         LearnCategory.HEALTH_SAFETY -> "Health & Safety"
     }
 
-private val LearnCategory.backgroundColor: Color
+internal val LearnCategory.backgroundColor: Color
     get() = when (this) {
         LearnCategory.PERIOD_BASICS,
         LearnCategory.BODY_FEELINGS -> PinkLight
@@ -71,7 +71,7 @@ private val LearnCategory.iconColor: Color
     }
 
 @Composable
-private fun TopicIcon(
+internal fun TopicIcon(
     category: LearnCategory,
     modifier: Modifier = Modifier
 ) {
