@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +33,7 @@ import id.ac.binus.bloommts.ui.theme.TextSecondary
 @Composable
 fun LoginScreen(
     onLoginClick: () -> Unit,
+    error: String? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -91,6 +93,11 @@ fun LoginScreen(
             )
 
             Spacer(modifier = Modifier.weight(0.8f))
+
+            if (error != null) {
+                Text(error, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(12.dp))
+            }
 
             // Google Sign-In Button
             CustomElevatedButton(

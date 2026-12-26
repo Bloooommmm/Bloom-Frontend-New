@@ -136,7 +136,7 @@ internal fun EditProfileBottomSheet(
 
                 OutlinedTextField(
                     value = nickname,
-                    onValueChange = { nickname = it },
+                    onValueChange = { nickname = it.take(60) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),

@@ -1,149 +1,106 @@
-
 package id.ac.binus.bloommts.data.repository
 
-import id.ac.binus.bloommts.data.model.DailyLog
-import id.ac.binus.bloommts.data.model.Flow
-import id.ac.binus.bloommts.data.model.Mood
-import id.ac.binus.bloommts.data.model.PeriodRecord
-import id.ac.binus.bloommts.data.model.Symptom
-import id.ac.binus.bloommts.data.model.UserProfile
-
+import id.ac.binus.bloommts.data.client.ApiError
+import id.ac.binus.bloommts.data.client.BloomApi
+import id.ac.binus.bloommts.data.model.*
 import java.time.LocalDate
-import java.util.UUID
-
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 interface CycleRepository {
-
     val profile: StateFlow<UserProfile?>
-
     val periods: StateFlow<List<PeriodRecord>>
-
     val logs: StateFlow<Map<LocalDate, DailyLog>>
-
     fun saveProfile(profile: UserProfile)
-
-    fun startPeriod(date: LocalDate)
-
-    fun endPeriod(date: LocalDate)
-
+    fun savePeriod(start: LocalDate, end: LocalDate?)
     fun saveLog(log: DailyLog)
-
-    fun clearAll()
 }
 
-class InMemoryCycleRepository(
-    today: LocalDate = LocalDate.now()
+class RemoteCycleRepository(
+    private val api: BloomApi,
+    private val scope: CoroutineScope
 ) : CycleRepository {
+    private val current = MutableStateFlow<UserProfile?>(null)
+    private val records = MutableStateFlow<List<PeriodRecord>>(emptyList())
+    private val daily = MutableStateFlow<Map<LocalDate, DailyLog>>(emptyMap())
+    override val profile = current.asStateFlow()
+    override val periods = records.asStateFlow()
+    override val logs = daily.asStateFlow()
+    val lessons = MutableStateFlow<LearnRepository>(LocalLearnRepository())
+    val saving = MutableStateFlow(false)
+    val failure = MutableStateFlow<String?>(null)
+    private var retry: (suspend () -> Unit)? = null
 
-    private val _profile = MutableStateFlow<UserProfile?>(
-        UserProfile(
-            id = "guest",
-            nickname = "Alya",
-            hasStartedPeriod = true,
-            usualPeriodLength = 5,
-            onboardingCompleted = true
-        )
-    )
-
-    override val profile: StateFlow<UserProfile?> =
-        _profile.asStateFlow()
-
-    // Dummy period data relative to today
-    private val _periods = MutableStateFlow(
-        listOf(65L, 34L, 2L).map { daysAgo ->
-
-            val start = today.minusDays(daysAgo)
-
-            PeriodRecord(
-                id = UUID.randomUUID().toString(),
-                startDate = start,
-                endDate = if (daysAgo > 5) {
-                    start.plusDays(4)
-                } else {
-                    null
-                }
-            )
+    suspend fun load() = coroutineScope {
+        // GET me establishes the database identity before any tracking requests.
+        val user = api.request("users/me").getJSONObject("data").profile()
+        val history = async { api.request("tracking/periods").getJSONArray("data").objects().map { it.period() } }
+        val logs = api.request("tracking/daily-logs").getJSONArray("data").objects().map { it.log() }
+        records.value = history.await()
+        daily.value = logs.associateBy { it.date }
+        current.value = user
+        scope.launch {
+            try {
+                val articles = api.request("lessons").getJSONArray("data").objects().map { it.lesson() }
+                if (articles.isNotEmpty()) lessons.value = LocalLearnRepository(articles)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep the bundled lessons when the education service is unavailable.
+            }
         }
-    )
-
-    override val periods: StateFlow<List<PeriodRecord>> =
-        _periods.asStateFlow()
-
-    // Dummy daily log
-    private val _logs = MutableStateFlow(
-        mapOf(
-            today to DailyLog(
-                date = today,
-                flow = Flow.MEDIUM,
-                moods = setOf(Mood.CALM),
-                symptoms = setOf(Symptom.CRAMPS)
-            )
-        )
-    )
-
-    override val logs: StateFlow<Map<LocalDate, DailyLog>> =
-        _logs.asStateFlow()
-
-    override fun saveProfile(profile: UserProfile) {
-        _profile.value = profile
+        Unit
     }
 
-    override fun startPeriod(date: LocalDate) {
-        _periods.update { list ->
-            val overlaps = list.any { period ->
-                if (period.endDate == null) {
-                    date >= period.startDate
-                } else {
-                    date in period.startDate..period.endDate
+    private fun save(action: suspend () -> Unit) {
+        if (!saving.compareAndSet(false, true)) return
+        failure.value = null
+        retry = null
+        scope.launch {
+            try {
+                action()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                retry = action
+                failure.value = when ((e as? ApiError)?.status) {
+                    409 -> "Those dates overlap another period. Check the dates and try again."
+                    400 -> "Check your entries and try again."
+                    401 -> "Please sign out and sign in again."
+                    else -> "We couldn?t save your changes. Check your connection and try again."
                 }
-            }
-
-            if (overlaps) {
-                list
-            } else {
-                list + PeriodRecord(
-                    id = UUID.randomUUID().toString(),
-                    startDate = date
-                )
+            } finally {
+                saving.value = false
             }
         }
     }
 
-    override fun endPeriod(date: LocalDate) {
-        _periods.update { list ->
-            val activePeriod = list
-                .filter {
-                    it.endDate == null && date >= it.startDate
-                }
-                .maxByOrNull { it.startDate }
+    fun retrySave() { retry?.let(::save) }
+    fun dismissError() { failure.value = null; retry = null }
 
-            if (activePeriod == null) {
-                list
-            } else {
-                list.map { period ->
-                    if (period.id == activePeriod.id) {
-                        period.copy(endDate = date)
-                    } else {
-                        period
-                    }
-                }
-            }
-        }
+    override fun saveProfile(profile: UserProfile) = save {
+        current.value = api.request("users/me", "PATCH", profile.payload()).getJSONObject("data").profile()
     }
 
-    override fun saveLog(log: DailyLog) {
-        _logs.update { currentLogs ->
-            currentLogs + (log.date to log)
-        }
+    override fun savePeriod(start: LocalDate, end: LocalDate?) = save {
+        val existing = records.value.firstOrNull { it.startDate == start }
+        val path = "tracking/periods"
+        val payload = JSONObject().put("startDate", start.toString()).put("endDate", end?.toString() ?: JSONObject.NULL)
+        val result = if (existing == null) api.request(path, "POST", payload)
+            else api.request("$path/${existing.id}", "PATCH", payload)
+        val record = result.getJSONObject("data").period()
+        records.value = records.value.filterNot { it.id == record.id } + record
     }
 
-    override fun clearAll() {
-        _profile.value = null
-        _periods.value = emptyList()
-        _logs.value = emptyMap()
+    override fun saveLog(log: DailyLog) = save {
+        val saved = api.request("tracking/daily-logs", "PUT", log.payload()).getJSONObject("data").log()
+        daily.value = daily.value + (saved.date to saved)
     }
 }

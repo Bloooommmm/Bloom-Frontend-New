@@ -3,7 +3,7 @@ package id.ac.binus.bloommts.data.local
 import id.ac.binus.bloommts.data.model.LearnArticle
 import id.ac.binus.bloommts.data.model.LearnCategory
 
-// Temporary file until backend is ready
+// Bundled fallback when lessons cannot be loaded.
 
 object LearnContent {
     val articles: List<LearnArticle> = listOf(

@@ -96,6 +96,7 @@ fun ProfileScreen(
 
         ProfileHeader(
             nickname = profile.nickname,
+            email = profile.email,
             onEditClick = { showEditor = true }
         )
 
@@ -172,6 +173,7 @@ fun ProfileScreen(
 @Composable
 private fun ProfileHeader(
     nickname: String,
+    email: String,
     onEditClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(20.dp)
@@ -208,7 +210,7 @@ private fun ProfileHeader(
                 )
 
                 Text(
-                    text = "your.email@gmail.com",
+                    text = email,
                     fontSize = 13.sp,
                     color = TextTertiary
                 )

@@ -1,7 +1,6 @@
 package id.ac.binus.bloommts.ui.screens.personalization
 
 import androidx.lifecycle.ViewModel
-import id.ac.binus.bloommts.data.model.UserProfile
 import id.ac.binus.bloommts.data.repository.CycleRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +16,7 @@ class PersonalizationViewModel(
 
     fun updateNickname(value: String) {
         _uiState.update {
-            it.copy(nickname = value)
+            it.copy(nickname = value.take(60))
         }
     }
 
@@ -109,30 +108,14 @@ class PersonalizationViewModel(
     fun completeOnboarding() {
         val state = _uiState.value
 
-        repository.clearAll()
-
+        val current = repository.profile.value ?: return
         repository.saveProfile(
-            UserProfile(
-                id = "guest",
+            current.copy(
                 nickname = state.nickname.trim(),
                 hasStartedPeriod = state.hasStartedPeriod,
-                usualPeriodLength = if (state.hasStartedPeriod == true) {
-                    state.usualPeriodLength
-                } else {
-                    null
-                },
-                onboardingCompleted = true
+                usualPeriodLength = state.usualPeriodLength.takeIf { state.hasStartedPeriod == true },
+                lastPeriodStart = state.lastPeriodStartDate.takeIf { state.hasStartedPeriod == true }
             )
         )
-
-        // Save last period only when both dates are known.
-        if (
-            state.hasStartedPeriod == true &&
-            state.lastPeriodStartDate != null &&
-            state.lastPeriodEndDate != null
-        ) {
-            repository.startPeriod(state.lastPeriodStartDate)
-            repository.endPeriod(state.lastPeriodEndDate)
-        }
     }
 }

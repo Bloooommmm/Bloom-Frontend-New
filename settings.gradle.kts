@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BloomMTS"
+rootProject.name = "Bloom"
 include(":app")
  

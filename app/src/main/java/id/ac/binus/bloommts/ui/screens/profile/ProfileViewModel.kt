@@ -22,7 +22,7 @@ class ProfileViewModel(
 
     val uiState = combine(repository.profile, repository.periods) { profile, periods ->
         val cycle = CycleCalculator.calculateCycleInfo(periods, profile?.usualPeriodLength)
-        ProfileUiState(profile, cycle.averageCycleLength, cycle.lastPeriodStart)
+        ProfileUiState(profile, cycle.averageCycleLength, cycle.lastPeriodStart ?: profile?.lastPeriodStart)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),

@@ -6,6 +6,8 @@ import java.time.LocalDate
 data class UserProfile(
     val id: String,
     val nickname: String,
+    val email: String,
+    val lastPeriodStart: LocalDate? = null,
     val hasStartedPeriod: Boolean? = null,
     val usualPeriodLength: Int? = null,
     val onboardingCompleted: Boolean = false
@@ -25,7 +27,7 @@ data class DailyLog(
     val note: String = ""
 ) {
     val hasDailyLog: Boolean
-        get() = moods.isNotEmpty() ||
+        get() = flow != null || moods.isNotEmpty() ||
                 symptoms.isNotEmpty() ||
                 note.isNotBlank()
 }

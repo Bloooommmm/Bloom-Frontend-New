@@ -80,7 +80,7 @@ fun TodayScreen(
 
         // Cycle overview
         CycleOverviewCard(
-            lastPeriodStart = uiState.cycleInfo?.lastPeriodStart,
+            lastPeriodStart = uiState.cycleInfo?.lastPeriodStart ?: uiState.lastPeriodStart,
             averageCycleLength = uiState.cycleInfo?.averageCycleLength,
             today = uiState.today
         )
@@ -119,11 +119,7 @@ fun TodayScreen(
                 showPeriodSheet = false
             },
             onSavePeriod = { startDate, endDate ->
-                viewModel.startPeriod(startDate)
-
-                if (endDate != null) {
-                    viewModel.endPeriod(endDate)
-                }
+                viewModel.savePeriod(startDate, endDate)
 
                 showPeriodSheet = false
             }
