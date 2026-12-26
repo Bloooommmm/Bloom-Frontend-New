@@ -45,7 +45,7 @@ fun LoginScreen(
                 .padding(horizontal = 28.dp, vertical = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Bloom Logo
+
             Image(
                 painter = painterResource(id = R.drawable.bloom_logo_text),
                 contentDescription = "Bloom",
@@ -56,7 +56,7 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.weight(0.7f))
 
-            // Login Illustration
+
             Image(
                 painter = painterResource(id = R.drawable.login_illustration),
                 contentDescription = "Bloom illustration",
@@ -67,7 +67,7 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Headline
+
             Text(
                 text = "Your journey starts here!",
                 color = TextPrimary,
@@ -80,7 +80,7 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Subheadline
+
             Text(
                 text = "Track your cycle and understand more about yourself with Bloom.",
                 color = TextSecondary,
@@ -92,7 +92,7 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.weight(0.8f))
 
-            // Google Sign-In Button
+
             CustomElevatedButton(
                 onClick = onLoginClick,
                 modifier = Modifier.fillMaxWidth(),

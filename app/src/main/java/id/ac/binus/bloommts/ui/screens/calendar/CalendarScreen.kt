@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import id.ac.binus.bloommts.data.repository.CycleRepository
+import id.ac.binus.bloommts.data.repository.RemoteCycleRepository
 import id.ac.binus.bloommts.domain.calculator.DayStatus
 import id.ac.binus.bloommts.ui.components.calendar.CalendarGrid
 import id.ac.binus.bloommts.ui.components.calendar.CalendarHeader
@@ -55,7 +56,7 @@ import java.util.Locale
 
 @Composable
 fun CalendarScreen(
-    repository: CycleRepository
+    repository: RemoteCycleRepository
 ) {
     val viewModel: CalendarViewModel = viewModel(
         factory = CalendarViewModelFactory(repository)

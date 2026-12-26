@@ -52,7 +52,6 @@ class InMemoryCycleRepository(
     override val profile: StateFlow<UserProfile?> =
         _profile.asStateFlow()
 
-    // Dummy period data relative to today
     private val _periods = MutableStateFlow(
         listOf(65L, 34L, 2L).map { daysAgo ->
 
