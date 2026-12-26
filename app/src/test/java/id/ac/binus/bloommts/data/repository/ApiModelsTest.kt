@@ -18,7 +18,7 @@ class ApiModelsTest {
     @Test fun profilePayloadDoesNotIncludeIdentityOrCompletion() {
         val user = UserProfile("id", "Sky", "a@example.invalid", date, true, 5, true)
         val data = user.payload()
-        assertEquals(setOf("nickname", "hasStartedPeriod", "lastPeriodStart", "usualPeriodLength"), data.keySet())
+        assertEquals(setOf("nickname", "hasStartedPeriod", "lastPeriodStart", "usualPeriodLength"), data.keys().asSequence().toSet())
         assertEquals(user, data.put("id", user.id).put("email", user.email).put("onboardingCompleted", true).profile())
     }
 

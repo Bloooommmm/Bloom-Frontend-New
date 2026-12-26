@@ -56,6 +56,7 @@ internal fun JSONObject.lesson(): LearnArticle {
         else -> LearnCategory.MY_CYCLE
     }
     val text = getString("content").replace(Regex("(?m)^## +"), "").trim()
-    return LearnArticle(getString("id"), getString("title"), text.substringBefore('\n'), category,
+    val summary = if ('\n' in text) text.substringBefore('\n') else getString("title")
+    return LearnArticle(getString("id"), getString("title"), summary, category,
         text.substringAfter('\n', text).trim(), "")
 }

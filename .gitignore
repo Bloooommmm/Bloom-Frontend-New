@@ -21,3 +21,4 @@ local.properties
 *.jks
 *.p12
 keystore.properties
+firebase-debug*.log
