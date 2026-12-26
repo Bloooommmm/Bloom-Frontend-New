@@ -6,5 +6,6 @@ data class LearnArticle(
     val description: String,
     val category: LearnCategory,
     val content: String,
-    val sourceUrl: String
+    val sourceUrl: String,
+    val imageUrl: String? = null
 )
