@@ -11,7 +11,7 @@ object LearnContent {
             id = "first-period-preparation",
             title = "Getting Ready for Your First Period",
             description = "Learn what to expect and how to prepare yourself.",
-            category = LearnCategory.FIRST_PERIOD,
+            category = LearnCategory.PERIOD_BASICS,
             content = """
                 Your first period is a natural part of growing up.
                 It is okay to feel curious, nervous, or unsure.
@@ -32,7 +32,7 @@ object LearnContent {
             id = "period-at-school",
             title = "What If My Period Starts at School?",
             description = "Simple steps to help you feel prepared at school.",
-            category = LearnCategory.FIRST_PERIOD,
+            category = LearnCategory.PERIOD_BASICS,
             content = """
                 Take a moment to breathe and find a restroom.
 

@@ -34,9 +34,9 @@ import id.ac.binus.bloommts.data.model.LearnArticle
 import id.ac.binus.bloommts.data.model.LearnCategory
 import id.ac.binus.bloommts.data.repository.LearnRepository
 import id.ac.binus.bloommts.ui.components.button.CustomElevatedButton
-import id.ac.binus.bloommts.ui.components.card.TopicIcon
-import id.ac.binus.bloommts.ui.components.card.backgroundColor
-import id.ac.binus.bloommts.ui.components.card.displayName
+import id.ac.binus.bloommts.ui.components.icon.LearnCategoryIcon
+import id.ac.binus.bloommts.ui.components.icon.backgroundColor
+import id.ac.binus.bloommts.ui.components.icon.displayName
 import id.ac.binus.bloommts.ui.theme.Border
 import id.ac.binus.bloommts.ui.theme.Mint
 import id.ac.binus.bloommts.ui.theme.MintDark
@@ -126,7 +126,7 @@ private fun ArticleHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TopicIcon(
+        LearnCategoryIcon(
             category = category,
             modifier = Modifier.size(64.dp)
         )
@@ -205,7 +205,7 @@ private fun ArticleContent(
 
                 try {
                     uriHandler.openUri(article.sourceUrl)
-                } catch (exception: IllegalArgumentException) {
+                } catch (_: IllegalArgumentException) {
                     sourceError = true
                 }
             },

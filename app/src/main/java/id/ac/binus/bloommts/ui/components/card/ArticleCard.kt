@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.ac.binus.bloommts.data.model.LearnArticle
+import id.ac.binus.bloommts.ui.components.icon.displayName
 import id.ac.binus.bloommts.ui.theme.Border
 import id.ac.binus.bloommts.ui.theme.MintDark
 import id.ac.binus.bloommts.ui.theme.Surface
