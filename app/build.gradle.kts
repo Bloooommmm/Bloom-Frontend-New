@@ -52,6 +52,11 @@ dependencies {
     implementation(libs.androidx.ui.graphics) // Icons
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2") // Coroutines
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0") // ViewModel
+
+    // Image loading
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
