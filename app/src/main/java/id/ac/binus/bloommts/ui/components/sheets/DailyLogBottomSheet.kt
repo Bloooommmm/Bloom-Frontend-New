@@ -175,17 +175,20 @@ fun DailyLogBottomSheet(
 
             Spacer(Modifier.height(2.dp))
 
+            val canSave = selectedFlow != null || selectedMoods.isNotEmpty() ||
+                selectedSymptoms.isNotEmpty() || note.isNotBlank()
+
             // Save Button
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
                     .clip(CircleShape)
-                    .background(Pink)
-                    .noRippleClickable {
+                    .background(if (canSave) Pink else Border)
+                    .noRippleClickable(enabled = canSave) {
                         val log = DailyLog(
                             date = selectedDate,
-                            flow = if (showFlow) selectedFlow else null,
+                            flow = selectedFlow,
                             moods = selectedMoods,
                             symptoms = selectedSymptoms,
                             note = note.trim()

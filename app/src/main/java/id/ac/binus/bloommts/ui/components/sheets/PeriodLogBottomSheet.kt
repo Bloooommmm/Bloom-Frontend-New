@@ -54,15 +54,18 @@ private val DateFormatter =
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PeriodLogBottomSheet(
+    initialStart: LocalDate? = null,
+    initialEnd: LocalDate? = null,
+    editing: Boolean = false,
     onDismiss: () -> Unit,
     onSavePeriod: (startDate: LocalDate, endDate: LocalDate?) -> Unit
 ) {
     var startDate by rememberSaveable {
-        mutableStateOf<LocalDate?>(null)
+        mutableStateOf(initialStart)
     }
 
     var endDate by rememberSaveable {
-        mutableStateOf<LocalDate?>(null)
+        mutableStateOf(initialEnd)
     }
 
     val sheetState = rememberModalBottomSheetState(
@@ -104,7 +107,7 @@ fun PeriodLogBottomSheet(
 
             // Title
             Text(
-                text = "Log your period",
+                text = if (editing) "Edit period" else "Log your period",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,

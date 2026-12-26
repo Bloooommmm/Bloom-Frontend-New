@@ -63,7 +63,7 @@ jobs:
           npm run prisma:generate
           npm run prisma:migrate:deploy
           npm run build
-          psql "$DATABASE_URL" -c "INSERT INTO \"MsLesson\" (id, title, slug, content, \"estimatedReadTime\", \"updatedAt\") VALUES ('test', 'Bloom test lesson', 'test', E'Summary\\nServer content', 1, now())"
+          psql "$DATABASE_URL" -c "INSERT INTO \"MsLesson\" (id, title, slug, content, description, category, \"sourceUrl\", \"estimatedReadTime\", \"updatedAt\") VALUES ('test', 'Bloom test lesson', 'test', 'Server content', 'Server summary', 'SELF_CARE', 'https://example.org/', 1, now())"
           npm start > /tmp/bloom.log 2>&1 &
           echo '{"emulators":{"auth":{"port":9099},"ui":{"enabled":false}}}' > firebase.json
           npx --yes firebase-tools@16.0.1 emulators:start --only auth --project demo-bloom > /tmp/firebase.log 2>&1 &
@@ -81,7 +81,9 @@ jobs:
             ./gradlew -PbloomE2E=true connectedDebugAndroidTest || (adb logcat -d -s BloomJourney TestRunner AndroidRuntime | tail -115 && exit 1)
       - name: Check persisted state
         run: |
-          test "$(psql "$DATABASE_URL" -Atc "SELECT count(*) FROM daily_logs d JOIN \"MsUser\" u ON u.id=d.user_id WHERE nickname='Sky' AND note='Evening check'")" = 1
+          test "$(psql "$DATABASE_URL" -Atc "SELECT count(*) FROM \"MsUser\" WHERE nickname='River'")" = 1
+          test "$(psql "$DATABASE_URL" -Atc 'SELECT count(*) FROM daily_logs')" = 0
+          test "$(psql "$DATABASE_URL" -Atc 'SELECT count(*) FROM "TrPeriod"')" = 0
       - name: API diagnostics
         if: always()
         run: |

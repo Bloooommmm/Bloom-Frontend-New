@@ -101,7 +101,7 @@ fun TodayScreen(
             contentColor = Color.White
         ) {
             Text("＋")
-            Text("Log Period")
+            Text(if (uiState.ongoing == null) "Log Period" else "Edit Period")
         }
 
         // Daily check-in
@@ -115,11 +115,13 @@ fun TodayScreen(
     // Period Log Bottom Sheet
     if (showPeriodSheet) {
         PeriodLogBottomSheet(
+            initialStart = uiState.ongoing?.startDate,
+            editing = uiState.ongoing != null,
             onDismiss = {
                 showPeriodSheet = false
             },
             onSavePeriod = { startDate, endDate ->
-                viewModel.savePeriod(startDate, endDate)
+                viewModel.savePeriod(startDate, endDate, uiState.ongoing?.id)
 
                 showPeriodSheet = false
             }

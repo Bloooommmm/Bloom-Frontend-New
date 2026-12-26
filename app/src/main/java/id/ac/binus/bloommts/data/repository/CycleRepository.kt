@@ -19,7 +19,9 @@ interface CycleRepository {
     val periods: StateFlow<List<PeriodRecord>>
     val logs: StateFlow<Map<LocalDate, DailyLog>>
     fun saveProfile(profile: UserProfile)
-    fun savePeriod(start: LocalDate, end: LocalDate?)
+    fun savePeriod(start: LocalDate, end: LocalDate?, id: String? = null)
+    fun deletePeriod(id: String)
+    fun deleteLog(date: LocalDate)
     fun saveLog(log: DailyLog)
 }
 
@@ -74,7 +76,7 @@ class RemoteCycleRepository(
                     409 -> "Those dates overlap another period. Check the dates and try again."
                     400 -> "Check your entries and try again."
                     401 -> "Please sign out and sign in again."
-                    else -> "We couldn?t save your changes. Check your connection and try again."
+                    else -> "We couldn't save your changes. Check your connection and try again."
                 }
             } finally {
                 saving.value = false
@@ -89,14 +91,23 @@ class RemoteCycleRepository(
         current.value = api.request("users/me", "PATCH", profile.payload()).getJSONObject("data").profile()
     }
 
-    override fun savePeriod(start: LocalDate, end: LocalDate?) = save {
-        val existing = records.value.firstOrNull { it.startDate == start }
+    override fun savePeriod(start: LocalDate, end: LocalDate?, id: String?) = save {
         val path = "tracking/periods"
         val payload = JSONObject().put("startDate", start.toString()).put("endDate", end?.toString() ?: JSONObject.NULL)
-        val result = if (existing == null) api.request(path, "POST", payload)
-            else api.request("$path/${existing.id}", "PATCH", payload)
+        val result = if (id == null) api.request(path, "POST", payload)
+            else api.request("$path/$id", "PATCH", payload)
         val record = result.getJSONObject("data").period()
         records.value = records.value.filterNot { it.id == record.id } + record
+    }
+
+    override fun deletePeriod(id: String) = save {
+        api.request("tracking/periods/$id", "DELETE")
+        records.value = records.value.filterNot { it.id == id }
+    }
+
+    override fun deleteLog(date: LocalDate) = save {
+        api.request("tracking/daily-logs/$date", "DELETE")
+        daily.value = daily.value - date
     }
 
     override fun saveLog(log: DailyLog) = save {

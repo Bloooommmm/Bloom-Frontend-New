@@ -49,14 +49,16 @@ internal fun DailyLog.payload() = JSONObject()
 
 internal fun JSONObject.lesson(): LearnArticle {
     val slug = getString("slug")
-    val category = when {
+    val category = LearnCategory.entries.firstOrNull { it.name == optString("category") } ?: when {
         "first-period" in slug -> LearnCategory.PERIOD_BASICS
         "mood" in slug || "cramp" in slug -> LearnCategory.BODY_FEELINGS
         "fatigue" in slug || "crav" in slug -> LearnCategory.SELF_CARE
         else -> LearnCategory.MY_CYCLE
     }
     val text = getString("content").replace(Regex("(?m)^## +"), "").trim()
-    val summary = if ('\n' in text) text.substringBefore('\n') else getString("title")
-    return LearnArticle(getString("id"), getString("title"), summary, category,
-        text.substringAfter('\n', text).trim(), "")
+    val description = optString("description").takeUnless { isNull("description") || it.isBlank() }
+    val summary = description ?: if ('\n' in text) text.substringBefore('\n') else getString("title")
+    val body = if (description != null) text else text.substringAfter('\n', text).trim()
+    val source = optString("sourceUrl").takeIf { it.startsWith("https://", ignoreCase = true) }.orEmpty()
+    return LearnArticle(getString("id"), getString("title"), summary, category, body, source)
 }

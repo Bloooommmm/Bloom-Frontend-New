@@ -83,6 +83,16 @@ class CalendarViewModel(
         _currentMonth.value = YearMonth.from(today)
     }
 
+    fun savePeriod(start: LocalDate, end: LocalDate?, id: String?) {
+        repository.savePeriod(start, end, id)
+        selectDate(start)
+        _currentMonth.value = YearMonth.from(start)
+    }
+
+    fun deletePeriod(id: String) = repository.deletePeriod(id)
+
+    fun deleteLog(date: LocalDate) = repository.deleteLog(date)
+
     fun saveLog(log: DailyLog) {
         repository.saveLog(log)
     }

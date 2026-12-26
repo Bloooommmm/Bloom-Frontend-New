@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -172,7 +173,7 @@ fun PeriodDatePicker(
                                 enabled = (maxDate == null || !date.isAfter(maxDate)) &&
                                         (minDate == null || !date.isBefore(minDate)),
                                 onClick = { onDateSelected(date) },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).testTag("period-day-$date")
                             )
                         } else {
                             Spacer(Modifier.weight(1f))

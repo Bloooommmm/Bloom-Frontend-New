@@ -21,6 +21,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -44,6 +46,7 @@ import id.ac.binus.bloommts.ui.components.calendar.CalendarHeader
 import id.ac.binus.bloommts.ui.components.calendar.CalendarLegend
 import id.ac.binus.bloommts.ui.components.dailylog.DailyLogSummary
 import id.ac.binus.bloommts.ui.components.sheets.DailyLogBottomSheet
+import id.ac.binus.bloommts.ui.components.sheets.PeriodLogBottomSheet
 import id.ac.binus.bloommts.ui.theme.Border
 import id.ac.binus.bloommts.ui.theme.Mint
 import id.ac.binus.bloommts.ui.theme.MintDark
@@ -52,6 +55,8 @@ import id.ac.binus.bloommts.ui.theme.TextPrimary
 import id.ac.binus.bloommts.ui.theme.TextSecondary
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+private enum class DeleteTarget { LOG, PERIOD }
 
 @Composable
 fun CalendarScreen(
@@ -67,7 +72,13 @@ fun CalendarScreen(
         mutableStateOf(false)
     }
 
-    val existingLog = uiState.logs[uiState.selectedDate]
+    val date = uiState.selectedDate
+    val period = uiState.periods.firstOrNull {
+        date >= it.startDate && date <= (it.endDate ?: uiState.today)
+    }
+    var showPeriod by remember(date) { mutableStateOf(false) }
+    var deleteTarget by remember(date) { mutableStateOf<DeleteTarget?>(null) }
+    val existingLog = uiState.logs[date]
     val hasDailyLog = existingLog?.hasDailyLog == true
 
     val selectedDateText = uiState.selectedDate.format(
@@ -133,7 +144,7 @@ fun CalendarScreen(
 
         Column(
             verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
+        ) details@{
             Text(
                 text = selectedDateText,
                 fontSize = 16.sp,
@@ -157,6 +168,10 @@ fun CalendarScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            if (date > uiState.today) {
+                TextButton(onClick = viewModel::goToToday) { Text("Back to today") }
+                return@details
+            }
             Button(
                 onClick = {
                     showDailyLogSheet = true
@@ -170,7 +185,7 @@ fun CalendarScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Edit,
-                    contentDescription = "Edit Daily Log",
+                    contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )
 
@@ -185,14 +200,67 @@ fun CalendarScreen(
                     fontSize = 14.sp
                 )
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                if (existingLog != null) {
+                    TextButton(onClick = { deleteTarget = DeleteTarget.LOG }) {
+                        Text("Delete daily log", color = PinkDark)
+                    }
+                }
+                if (date != uiState.today) {
+                    TextButton(onClick = viewModel::goToToday) { Text("Back to today") }
+                }
+            }
+            HorizontalDivider(color = Border)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = { showPeriod = true }) {
+                    Text(if (period == null) "Log period" else "Edit period", color = MintDark)
+                }
+                if (period != null) {
+                    TextButton(onClick = { deleteTarget = DeleteTarget.PERIOD }) {
+                        Text("Delete period", color = PinkDark)
+                    }
+                }
+            }
         }
+    }
+
+    if (showPeriod) {
+        PeriodLogBottomSheet(
+            initialStart = period?.startDate ?: date,
+            initialEnd = period?.endDate,
+            editing = period != null,
+            onDismiss = { showPeriod = false },
+            onSavePeriod = { start, end ->
+                viewModel.savePeriod(start, end, period?.id)
+                showPeriod = false
+            }
+        )
+    }
+
+    deleteTarget?.let { target ->
+        val isLog = target == DeleteTarget.LOG
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text(if (isLog) "Delete daily log?" else "Delete period?") },
+            text = {
+                Text(if (isLog) "Remove your log for $selectedDateText? Your period dates will stay."
+                    else "Remove the period starting ${period?.startDate}? Your daily logs will stay.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleteTarget = null
+                    if (isLog) viewModel.deleteLog(date) else period?.let { viewModel.deletePeriod(it.id) }
+                }) { Text("Delete", color = PinkDark) }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } }
+        )
     }
 
     if (showDailyLogSheet) {
         DailyLogBottomSheet(
             selectedDate = uiState.selectedDate,
             existingLog = existingLog,
-            showFlow = uiState.selectedDateStatus == DayStatus.PERIOD,
+            showFlow = period != null || existingLog?.flow != null,
             onDismiss = {
                 showDailyLogSheet = false
             },

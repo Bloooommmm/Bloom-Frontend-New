@@ -22,6 +22,20 @@ class ApiModelsTest {
         assertEquals(user, data.put("id", user.id).put("email", user.email).put("onboardingCompleted", true).profile())
     }
 
+    @Test fun lessonMetadataOverridesSlugAndPreservesTheFirstParagraph() {
+        val data = JSONObject().put("slug", "cramps").put("title", "Title").put("id", "1")
+            .put("content", "## Heading\nBody").put("category", "MY_CYCLE")
+            .put("description", "Summary").put("sourceUrl", "https://example.org/")
+        assertEquals(LearnArticle("1", "Title", "Summary", LearnCategory.MY_CYCLE,
+            "Heading\nBody", "https://example.org/"), data.lesson())
+        val old = data.put("description", JSONObject.NULL).put("category", "UNKNOWN")
+            .put("sourceUrl", "javascript:alert(1)").lesson()
+        assertEquals("Heading", old.description)
+        assertEquals("Body", old.content)
+        assertEquals("", old.sourceUrl)
+        assertEquals(LearnCategory.BODY_FEELINGS, old.category)
+    }
+
     @Test fun emptyAndFullLogsRoundTrip() {
         for (log in listOf(DailyLog(date), DailyLog(date, Flow.LIGHT),
             DailyLog(date, Flow.MEDIUM, Mood.entries.toSet(), Symptom.entries.toSet(), "test"))) {
