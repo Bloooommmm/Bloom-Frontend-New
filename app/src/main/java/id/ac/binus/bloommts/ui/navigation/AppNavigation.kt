@@ -97,7 +97,16 @@ fun AppNavigation(
             }
 
             composable(Screen.Profile.route) {
-                ProfileScreen()
+                ProfileScreen(repository = repository,
+                    onLogoutClick = {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(Screen.Today.route) {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
+                    }
+                )
             }
         }
     }
