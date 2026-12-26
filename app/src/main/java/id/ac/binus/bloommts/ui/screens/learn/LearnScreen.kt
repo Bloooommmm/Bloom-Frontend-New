@@ -34,7 +34,8 @@ import id.ac.binus.bloommts.ui.theme.TextSecondary
 
 @Composable
 fun LearnScreen(
-    learnRepository: LearnRepository
+    learnRepository: LearnRepository,
+    onArticleClick: (String) -> Unit
 ) {
     val recommendedArticle = remember(learnRepository) {
         learnRepository.getArticleById(
@@ -88,7 +89,7 @@ fun LearnScreen(
                 description = recommendedArticle.description,
                 readingTime = recommendedArticle.readingTime,
                 onReadClick = {
-                    // TODO: Open article detail
+                    onArticleClick(recommendedArticle.id)
                 }
             )
         } else {
@@ -135,7 +136,7 @@ fun LearnScreen(
                 ArticleCard(
                     article = article,
                     onClick = {
-                        // TODO: Open article detail
+                        onArticleClick(article.id)
                     }
                 )
             }

@@ -6,15 +6,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import id.ac.binus.bloommts.data.repository.CycleRepository
 import id.ac.binus.bloommts.data.repository.LearnRepository
 import id.ac.binus.bloommts.ui.components.navigation.BottomNavigationBar
 import id.ac.binus.bloommts.ui.screens.auth.LoginScreen
 import id.ac.binus.bloommts.ui.screens.calendar.CalendarScreen
+import id.ac.binus.bloommts.ui.screens.learn.ArticleDetailScreen
 import id.ac.binus.bloommts.ui.screens.learn.LearnScreen
 import id.ac.binus.bloommts.ui.screens.personalization.PersonalizationScreen
 import id.ac.binus.bloommts.ui.screens.personalization.PersonalizationViewModel
@@ -92,12 +95,41 @@ fun AppNavigation(
 
             composable(Screen.Learn.route) {
                 LearnScreen(
-                    learnRepository = learnRepository
+                    learnRepository = learnRepository,
+                    onArticleClick = { articleId ->
+                        navController.navigate(
+                            Screen.ArticleDetail.createRoute(articleId)
+                        ) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+
+            composable(
+                route = Screen.ArticleDetail.route,
+                arguments = listOf(
+                    navArgument("articleId") {
+                        type = NavType.StringType
+                    }
+                )
+            ) { backStackEntry ->
+                val articleId = backStackEntry.arguments
+                    ?.getString("articleId")
+                    .orEmpty()
+
+                ArticleDetailScreen(
+                    articleId = articleId,
+                    learnRepository = learnRepository,
+                    onBackClick = {
+                        navController.popBackStack()
+                    }
                 )
             }
 
             composable(Screen.Profile.route) {
-                ProfileScreen(repository = repository,
+                ProfileScreen(
+                    repository = repository,
                     onLogoutClick = {
                         navController.navigate(Screen.Login.route) {
                             popUpTo(Screen.Today.route) {
