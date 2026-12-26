@@ -87,7 +87,6 @@ fun LearnScreen(
             RecommendedArticleCard(
                 title = recommendedArticle.title,
                 description = recommendedArticle.description,
-                readingTime = recommendedArticle.readingTime,
                 onReadClick = {
                     onArticleClick(recommendedArticle.id)
                 }

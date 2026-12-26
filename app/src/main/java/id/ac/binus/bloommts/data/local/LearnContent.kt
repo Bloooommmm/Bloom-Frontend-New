@@ -12,7 +12,6 @@ object LearnContent {
             title = "Getting Ready for Your First Period",
             description = "Learn what to expect and how to prepare yourself.",
             category = LearnCategory.FIRST_PERIOD,
-            readingTime = 1,
             content = """
                 Your first period is a natural part of growing up.
                 It is okay to feel curious, nervous, or unsure.
@@ -34,7 +33,6 @@ object LearnContent {
             title = "What If My Period Starts at School?",
             description = "Simple steps to help you feel prepared at school.",
             category = LearnCategory.FIRST_PERIOD,
-            readingTime = 1,
             content = """
                 Take a moment to breathe and find a restroom.
 
@@ -54,7 +52,6 @@ object LearnContent {
             title = "Understanding Period Cramps",
             description = "Learn about period discomfort and self-care.",
             category = LearnCategory.BODY_FEELINGS,
-            readingTime = 1,
             content = """
                 Period cramps can happen around the start of
                 your period.
