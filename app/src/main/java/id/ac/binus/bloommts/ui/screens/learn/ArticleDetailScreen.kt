@@ -4,12 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -31,12 +31,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ac.binus.bloommts.data.model.LearnArticle
-import id.ac.binus.bloommts.data.model.LearnCategory
 import id.ac.binus.bloommts.data.repository.LearnRepository
 import id.ac.binus.bloommts.ui.components.button.CustomElevatedButton
-import id.ac.binus.bloommts.ui.components.icon.LearnCategoryIcon
-import id.ac.binus.bloommts.ui.components.icon.backgroundColor
 import id.ac.binus.bloommts.ui.components.icon.displayName
+import id.ac.binus.bloommts.ui.components.image.ArticleImage
 import id.ac.binus.bloommts.ui.theme.Border
 import id.ac.binus.bloommts.ui.theme.Mint
 import id.ac.binus.bloommts.ui.theme.MintDark
@@ -113,29 +111,27 @@ private fun ArticleTopBar(
 
 @Composable
 private fun ArticleHeader(
-    category: LearnCategory
+    article: LearnArticle
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = category.backgroundColor,
-                shape = RoundedCornerShape(24.dp)
-            )
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        LearnCategoryIcon(
-            category = category,
-            modifier = Modifier.size(64.dp)
+        ArticleImage(
+            imageUrl = article.imageUrl,
+            category = article.category,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f),
+            cornerRadius = 24.dp,
+            iconSize = 64.dp
         )
 
         Text(
-            text = category.displayName,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary
+            text = article.category.displayName,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MintDark
         )
     }
 }
@@ -159,7 +155,7 @@ private fun ArticleContent(
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         ArticleHeader(
-            category = article.category
+            article = article
         )
 
         Text(

@@ -8,20 +8,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.ac.binus.bloommts.data.model.LearnArticle
 import id.ac.binus.bloommts.ui.components.icon.displayName
+import id.ac.binus.bloommts.ui.components.image.ArticleImage
 import id.ac.binus.bloommts.ui.theme.Border
 import id.ac.binus.bloommts.ui.theme.MintDark
 import id.ac.binus.bloommts.ui.theme.Surface
@@ -67,21 +66,26 @@ fun ArticleCard(
                     text = article.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 Text(
                     text = article.description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = TextSecondary,
-                modifier = Modifier.size(24.dp)
+            ArticleImage(
+                imageUrl = article.imageUrl,
+                category = article.category,
+                modifier = Modifier.size(100.dp),
+                cornerRadius = 16.dp,
+                iconSize = 32.dp
             )
         }
     }
