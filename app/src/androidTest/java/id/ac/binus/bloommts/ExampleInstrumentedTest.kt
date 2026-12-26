@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("id.ac.binus.bloommts", appContext.packageName)
+        assertEquals("id.ac.binus.bloomapp", appContext.packageName)
     }
 }

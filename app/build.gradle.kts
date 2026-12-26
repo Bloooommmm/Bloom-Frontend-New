@@ -21,6 +21,9 @@ android {
 
     buildTypes {
         debug {
+            if (providers.gradleProperty("bloomE2E").orNull == "true") {
+                buildConfigField("String", "BLOOM_API_BASE_URL", "\"http://127.0.0.1:3000\"")
+            }
             val debugKey = System.getenv("BLOOM_CI_DEBUG_KEY")
             if (!debugKey.isNullOrBlank()) {
                 signingConfig = signingConfigs.create("ciDebug") {

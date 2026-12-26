@@ -1,0 +1,92 @@
+name: Android end-to-end
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/android-end-to-end, main]
+    paths: ['app/**', '.github/workflows/android-e2e.yml']
+permissions:
+  contents: read
+
+jobs:
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bloom
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: bloom
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U bloom" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://bloom:test@127.0.0.1:5432/bloom
+      FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
+      FIREBASE_PROJECT_ID: demo-bloom
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Bloooommmm/Bloom-Backend
+          ref: main
+          path: server
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare local-only debug build
+        run: |
+          chmod +x gradlew
+          cp .github/fixtures/google-services.json.sample app/google-services.json
+          mkdir -p app/src/debug
+          echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:usesCleartextTraffic="true"/></manifest>' > app/src/debug/AndroidManifest.xml
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sdkmanager "platforms;android-36"
+          ./gradlew -PbloomE2E=true :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Start isolated Firebase Auth and Bloom API
+        working-directory: server
+        run: |
+          npm ci
+          npm run prisma:generate
+          npm run prisma:migrate:deploy
+          npm run build
+          psql "$DATABASE_URL" -c "INSERT INTO \"MsLesson\" (id, title, slug, content, \"estimatedReadTime\", \"updatedAt\") VALUES ('test', 'Bloom test lesson', 'test', E'Summary\\nServer content', 1, now())"
+          npm start > /tmp/bloom.log 2>&1 &
+          echo '{"emulators":{"auth":{"port":9099},"ui":{"enabled":false}}}' > firebase.json
+          npx --yes firebase-tools@16.0.1 emulators:start --only auth --project demo-bloom > /tmp/firebase.log 2>&1 &
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/health
+          curl -sS --retry 50 --retry-connrefused --retry-delay 3 http://127.0.0.1:9099/ -o /dev/null
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb reverse tcp:3000 tcp:3000
+            adb reverse tcp:9099 tcp:9099
+            ./gradlew -PbloomE2E=true connectedDebugAndroidTest || (adb logcat -d -s BloomJourney TestRunner AndroidRuntime | tail -115 && exit 1)
+      - name: Check persisted state
+        run: |
+          test "$(psql "$DATABASE_URL" -Atc "SELECT count(*) FROM daily_logs d JOIN \"MsUser\" u ON u.id=d.user_id WHERE nickname='Sky' AND note='Evening check'")" = 1
+      - name: API diagnostics
+        if: always()
+        run: |
+          tail -30 /tmp/bloom.log || true
+          tail -10 /tmp/firebase.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-test-report
+          path: app/build/reports/androidTests
+          if-no-files-found: ignore
